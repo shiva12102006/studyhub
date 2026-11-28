@@ -284,7 +284,7 @@ const StudyVaultApp: React.FC = () => {
                     onPress={() => openAuthModal('register', 'student')}
                     style={styles.guestPrimaryBtn}>
                     <Text style={styles.guestPrimaryBtnText}>
-                      Register22
+                      Register
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
