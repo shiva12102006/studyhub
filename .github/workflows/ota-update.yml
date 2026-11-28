@@ -1,0 +1,47 @@
+name: Publish OTA Update
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Android OTA bundle & manifest
+        run: |
+          sudo apt-get update && sudo apt-get install -y zip
+          node scripts/build-ota.js --base-url "https://raw.githubusercontent.com/${{ github.repository }}/ota-updates"
+
+      - name: Publish OTA artifacts to ota-updates branch
+        run: |
+          mkdir -p /tmp/ota-publish
+          cp ota/ota-manifest.json /tmp/ota-publish/
+          cp ota/ota-bundle.zip /tmp/ota-publish/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan ota-updates
+          git rm -rf .
+          cp /tmp/ota-publish/ota-manifest.json .
+          cp /tmp/ota-publish/ota-bundle.zip .
+          git add ota-manifest.json ota-bundle.zip
+          git commit -m "OTA update from ${{ github.sha }}"
+          git push origin ota-updates --force
