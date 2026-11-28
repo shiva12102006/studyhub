@@ -1,0 +1,10 @@
+{
+  "version": "0.0.5-50ac92f",
+  "commit": "50ac92f",
+  "notes": "new update",
+  "bundleFile": "ota-bundle.zip",
+  "bundleUrl": "https://raw.githubusercontent.com/shiva12102006/studyhub/ota-updates/ota-bundle.zip",
+  "sha256": "89cf35bd578b42412efbfb1389cb7dd9d00b8a1077cb1b7235c12f40947dd260",
+  "minNativeVersionCode": 1,
+  "updatedAt": "2026-11-28T15:08:24.185Z"
+}
