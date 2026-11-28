@@ -31,6 +31,7 @@ describe('StudyVault PDF Reader Mini-Project', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
+    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline in test'));
   });
 
   afterEach(async () => {

@@ -76,3 +76,6 @@ yarn-error.log
 
 # Generated local OTA bundles (published separately on ota-updates branch)
 ota/
+
+# Packaged release APKs (upload to GitHub Releases instead of committing to git)
+release/
