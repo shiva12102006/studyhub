@@ -84,8 +84,7 @@ export async function checkForOtaUpdate(
       hasUpdate: false,
       currentVersion,
       manifestUrl,
-      reason:
-        'Configure your GitHub Raw URL or local LAN OTA server URL first.',
+      reason: 'Update server URL is not configured.',
     };
   }
 

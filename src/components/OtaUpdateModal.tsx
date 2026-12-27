@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -34,6 +35,7 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
 }) => {
   const [status, setStatus] = useState<OtaNativeStatus | null>(null);
   const [manifestUrl, setManifestUrl] = useState('');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [checking, setChecking] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [checkResult, setCheckResult] = useState<OtaCheckResult | null>(null);
@@ -44,6 +46,7 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
       return;
     }
     setError('');
+    setShowAdvanced(false);
     getOtaStatus()
       .then(s => {
         setStatus(s);
@@ -52,17 +55,19 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
       .catch(() => {});
   }, [visible]);
 
-  const handleSaveAndCheck = async () => {
+  const handleCheckUpdate = async () => {
     setError('');
     setChecking(true);
     try {
-      await saveManifestUrl(manifestUrl);
+      if (showAdvanced && manifestUrl.trim()) {
+        await saveManifestUrl(manifestUrl);
+      }
       const result = await checkForOtaUpdate(manifestUrl);
       setCheckResult(result);
       onUpdateFound?.(result.hasUpdate);
     } catch (e: unknown) {
       const message =
-        e instanceof Error ? e.message : 'Unable to check OTA updates.';
+        e instanceof Error ? e.message : 'Unable to check for updates.';
       setError(message);
     } finally {
       setChecking(false);
@@ -79,7 +84,7 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
       await installAndReloadOta(checkResult.manifest);
     } catch (e: unknown) {
       const message =
-        e instanceof Error ? e.message : 'OTA installation failed.';
+        e instanceof Error ? e.message : 'Update installation failed.';
       setError(message);
       setInstalling(false);
     }
@@ -87,8 +92,8 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
 
   const handleRollback = () => {
     Alert.alert(
-      'Reset to Built-in APK',
-      'Revert from the downloaded OTA bundle back to the original APK bundle?',
+      'Reset to Default Version',
+      'Revert to the original installed app version?',
       [
         {text: 'Cancel', style: 'cancel'},
         {
@@ -109,10 +114,15 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
       <View style={styles.overlay}>
         <View style={styles.sheet}>
           <View style={styles.header}>
+            <Image
+              source={require('../assets/studyvault-icon.png')}
+              style={styles.headerLogo}
+              resizeMode="contain"
+            />
             <View style={styles.headerTextWrap}>
-              <Text style={styles.headerTitle}>Git OTA Update Center</Text>
+              <Text style={styles.headerTitle}>App Updates</Text>
               <Text style={styles.headerSub}>
-                Pull latest JS updates from Git without rebuilding APK
+                Check for and install the latest StudyVault updates
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
@@ -125,55 +135,36 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
             showsVerticalScrollIndicator={false}>
             {/* Current Status Card */}
             <View style={styles.statusCard}>
-              <Text style={styles.statusLabel}>CURRENT RUNNING BUNDLE</Text>
+              <Text style={styles.statusLabel}>INSTALLED VERSION</Text>
               <Text style={styles.statusVersion}>
                 {activeVersion
-                  ? `v${activeVersion} (OTA Live)`
-                  : `v${status?.appVersion ?? '1.0'} (APK Built-in)`}
+                  ? `v${activeVersion}`
+                  : `v${status?.appVersion ?? '1.0'}`}
               </Text>
               <Text style={styles.statusMeta}>
-                Source:{' '}
                 {activeVersion
-                  ? 'Downloaded OTA Bundle'
-                  : 'Embedded Release Assets'}
+                  ? 'Running latest over-the-air update'
+                  : 'Running base release build'}
               </Text>
               {activeVersion ? (
                 <TouchableOpacity
                   onPress={handleRollback}
                   style={styles.rollbackBtn}>
                   <Text style={styles.rollbackText}>
-                    ↺ Reset to Built-in APK
+                    ↺ Reset to Default Version
                   </Text>
                 </TouchableOpacity>
               ) : null}
             </View>
 
-            {/* Manifest URL Input */}
-            <Text style={styles.label}>OTA Manifest URL (GitHub / LAN)</Text>
-            <TextInput
-              value={manifestUrl}
-              onChangeText={setManifestUrl}
-              placeholder="https://raw.githubusercontent.com/user/repo/ota-updates/ota-manifest.json"
-              placeholderTextColor={COLORS.textMuted}
-              autoCapitalize="none"
-              autoCorrect={false}
-              style={styles.input}
-            />
-            <Text style={styles.hint}>
-              Tip: Push to GitHub main (auto-publishes to ota-updates branch) OR
-              run `npm run ota:serve` after `git pull` and paste your Wi-Fi URL.
-            </Text>
-
             <TouchableOpacity
               disabled={checking || installing}
-              onPress={handleSaveAndCheck}
+              onPress={handleCheckUpdate}
               style={styles.primaryBtn}>
               {checking ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={styles.primaryBtnText}>
-                  Save URL & Check for Update
-                </Text>
+                <Text style={styles.primaryBtnText}>Check for Updates</Text>
               )}
             </TouchableOpacity>
 
@@ -190,13 +181,8 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
                 {checkResult.hasUpdate && checkResult.manifest ? (
                   <>
                     <Text style={styles.updateTitle}>
-                      🚀 Update Available: v{checkResult.manifest.version}
+                      Update Available: v{checkResult.manifest.version}
                     </Text>
-                    {checkResult.manifest.commit ? (
-                      <Text style={styles.updateMeta}>
-                        Git Commit: {checkResult.manifest.commit}
-                      </Text>
-                    ) : null}
                     {checkResult.manifest.notes ? (
                       <Text style={styles.updateNotes}>
                         {checkResult.manifest.notes}
@@ -210,16 +196,39 @@ export const OtaUpdateModal: React.FC<OtaUpdateModalProps> = ({
                         <ActivityIndicator color="#FFFFFF" />
                       ) : (
                         <Text style={styles.installBtnText}>
-                          Download & Apply OTA Update
+                          Download & Install Update
                         </Text>
                       )}
                     </TouchableOpacity>
                   </>
                 ) : (
                   <Text style={styles.upToDateText}>
-                    ✓ {checkResult.reason || 'App is up to date!'}
+                    ✓ {checkResult.reason || 'Your app is up to date.'}
                   </Text>
                 )}
+              </View>
+            ) : null}
+
+            <TouchableOpacity
+              onPress={() => setShowAdvanced(prev => !prev)}
+              style={styles.advancedToggle}>
+              <Text style={styles.advancedToggleText}>
+                {showAdvanced ? 'Hide Server Settings' : 'Server Settings'}
+              </Text>
+            </TouchableOpacity>
+
+            {showAdvanced ? (
+              <View style={styles.advancedBox}>
+                <Text style={styles.label}>Update Server URL</Text>
+                <TextInput
+                  value={manifestUrl}
+                  onChangeText={setManifestUrl}
+                  placeholder="https://..."
+                  placeholderTextColor={COLORS.textMuted}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  style={styles.input}
+                />
               </View>
             ) : null}
           </ScrollView>
@@ -244,13 +253,19 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
+  },
+  headerLogo: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    marginRight: 12,
   },
   headerTextWrap: {
     flex: 1,
@@ -320,30 +335,7 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: COLORS.danger,
   },
-  label: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.text,
-    marginBottom: 6,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 13,
-    color: COLORS.text,
-    backgroundColor: '#FAFBFF',
-  },
-  hint: {
-    fontSize: 11.5,
-    color: COLORS.textSecondary,
-    lineHeight: 17,
-    marginTop: 6,
-  },
   primaryBtn: {
-    marginTop: 14,
     backgroundColor: COLORS.primary,
     paddingVertical: 13,
     borderRadius: 12,
@@ -379,12 +371,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#065F46',
   },
-  updateMeta: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#047857',
-    marginTop: 3,
-  },
   updateNotes: {
     fontSize: 12.5,
     color: '#064E3B',
@@ -407,5 +393,33 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     color: COLORS.textSecondary,
+  },
+  advancedToggle: {
+    marginTop: 16,
+    alignItems: 'center',
+  },
+  advancedToggleText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+  },
+  advancedBox: {
+    marginTop: 10,
+  },
+  label: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: COLORS.text,
+    marginBottom: 6,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13,
+    color: COLORS.text,
+    backgroundColor: '#FAFBFF',
   },
 });

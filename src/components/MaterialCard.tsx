@@ -85,7 +85,7 @@ export const MaterialCard: React.FC<MaterialCardProps> = ({
 
         {isLocked ? (
           <View style={styles.lockBadge}>
-            <Text style={styles.lockBadgeText}>🔒 Login w/ OTP to Open</Text>
+            <Text style={styles.lockBadgeText}>Login w/ OTP to Open</Text>
           </View>
         ) : (
           <View style={styles.readBadge}>

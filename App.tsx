@@ -277,7 +277,7 @@ const StudyVaultApp: React.FC = () => {
               />
               <View style={styles.guestBannerOverlay}>
                 <Text style={styles.guestBannerTitle}>
-                  🔒 PDFs Locked in Guest Mode
+                  PDFs Locked in Guest Mode
                 </Text>
                 <View style={styles.guestBtnRow}>
                   <TouchableOpacity
@@ -448,7 +448,11 @@ const StudyVaultApp: React.FC = () => {
       return (
         <View style={styles.centeredWrap}>
           <View style={styles.lockedStudyCard}>
-            <Text style={styles.lockedEmoji}>📚</Text>
+            <Image
+              source={require('./src/assets/studyvault-logo.png')}
+              style={styles.lockedBrandLogo}
+              resizeMode="contain"
+            />
             <Text style={styles.lockedTitle}>Student Reader Shelf</Text>
             <Text style={styles.lockedDesc}>
               Students register with their Email, pick their Course & Subjects,
@@ -599,10 +603,11 @@ const StudyVaultApp: React.FC = () => {
 
       {/* Top App Header */}
       <View style={styles.topHeader}>
-        <View>
-          <Text style={styles.appName}>StudyVault PDF</Text>
-          <Text style={styles.appTagline}>Free Study PDFs for Students</Text>
-        </View>
+        <Image
+          source={require('./src/assets/studyvault-header-logo.png')}
+          style={styles.headerBrandLogo}
+          resizeMode="contain"
+        />
 
         <View style={styles.headerRightGroup}>
           <TouchableOpacity
@@ -613,7 +618,7 @@ const StudyVaultApp: React.FC = () => {
               otaUpdateAvailable && styles.otaBtnReady,
             ]}>
             <Text style={styles.otaBtnText}>
-              {otaUpdateAvailable ? '🚀 Update' : '🔄 OTA'}
+              {otaUpdateAvailable ? 'Update!' : 'Updates'}
             </Text>
           </TouchableOpacity>
 
@@ -767,17 +772,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  appName: {
-    color: '#FFFFFF',
-    fontSize: 19,
-    fontWeight: '900',
-    letterSpacing: 0.3,
-  },
-  appTagline: {
-    color: '#94A3B8',
-    fontSize: 11,
-    fontWeight: '500',
-    marginTop: 1,
+  headerBrandLogo: {
+    width: 148,
+    height: 32,
   },
   headerRightGroup: {
     flexDirection: 'row',
@@ -1023,8 +1020,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  lockedEmoji: {
-    fontSize: 42,
+  lockedBrandLogo: {
+    width: 140,
+    height: 92,
     marginBottom: 10,
   },
   lockedTitle: {

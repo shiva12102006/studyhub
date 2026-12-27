@@ -140,7 +140,7 @@ describe('StudyVault PDF Reader Mini-Project', () => {
     expect(limitNotice.length).toBeGreaterThan(0);
   });
 
-  test('opens Git OTA Update Center from header button', async () => {
+  test('opens App Updates modal from header button', async () => {
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(<App />);
     });
@@ -153,7 +153,7 @@ describe('StudyVault PDF Reader Mini-Project', () => {
     const otaTitleNodes = root.findAll(
       node =>
         typeof node.props.children === 'string' &&
-        node.props.children.includes('Git OTA Update Center'),
+        node.props.children.includes('App Updates'),
     );
     expect(otaTitleNodes.length).toBeGreaterThan(0);
   });

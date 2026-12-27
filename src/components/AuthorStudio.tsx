@@ -1,6 +1,7 @@
 import React, {useMemo, useState} from 'react';
 import {
   Alert,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -45,7 +46,11 @@ export const AuthorStudio: React.FC<AuthorStudioProps> = ({
     return (
       <View style={styles.lockedContainer}>
         <View style={styles.lockedCard}>
-          <Text style={styles.emoji}>✍️</Text>
+          <Image
+            source={require('../assets/studyvault-logo.png')}
+            style={styles.brandLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.title}>Author Upload Studio</Text>
           <Text style={styles.subtitle}>
             Authors register with their Email and verify login via OTP to upload
@@ -189,8 +194,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  emoji: {
-    fontSize: 42,
+  brandLogo: {
+    width: 140,
+    height: 92,
     marginBottom: 10,
   },
   title: {

@@ -1,5 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {
+  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -226,6 +227,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         <View style={styles.sheet}>
           {/* Header */}
           <View style={styles.header}>
+            <Image
+              source={require('../assets/studyvault-icon.png')}
+              style={styles.headerLogo}
+              resizeMode="contain"
+            />
             <View style={styles.headerTextWrap}>
               <Text style={styles.headerTitle}>
                 {step === 'otp'
@@ -282,37 +288,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             {step === 'form' ? (
               mode === 'login' ? (
                 <View>
-                  <View style={styles.demoBox}>
-                    <Text style={styles.demoTitle}>
-                      Quick Demo Emails (OTP Security Check)
-                    </Text>
-                    <View style={styles.demoChipsRow}>
-                      <TouchableOpacity
-                        onPress={() => setLoginEmail('aarav@student.edu')}
-                        style={styles.demoFillBtn}>
-                        <Text style={styles.demoFillText}>
-                          Student: aarav@student.edu
-                        </Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => setLoginEmail('neha@author.edu')}
-                        style={styles.demoFillBtn}>
-                        <Text style={styles.demoFillText}>
-                          Author: neha@author.edu
-                        </Text>
-                      </TouchableOpacity>
-                      {existingAdmin && (
-                        <TouchableOpacity
-                          onPress={() => setLoginEmail(existingAdmin.email)}
-                          style={[styles.demoFillBtn, styles.adminDemoBtn]}>
-                          <Text style={styles.demoFillText}>
-                            Admin: {existingAdmin.email}
-                          </Text>
-                        </TouchableOpacity>
-                      )}
-                    </View>
-                  </View>
-
                   <Text style={styles.label}>Registered Email Address *</Text>
                   <TextInput
                     testID="login-email-input"
@@ -387,7 +362,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {adminLockedForRegister ? (
                     <View style={styles.adminLimitBox}>
                       <Text style={styles.adminLimitTitle}>
-                        🔒 Single Admin Limit Reached
+                        Single Admin Limit Reached
                       </Text>
                       <Text style={styles.adminLimitText}>
                         Only ONE user can register as the App Manager (Admin).
@@ -630,13 +605,19 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
+  },
+  headerLogo: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    marginRight: 12,
   },
   headerTextWrap: {
     flex: 1,
@@ -700,39 +681,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 14,
     paddingBottom: 20,
-  },
-  demoBox: {
-    backgroundColor: COLORS.primaryLight,
-    borderRadius: 12,
-    padding: 12,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#D6DBFF',
-  },
-  demoTitle: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.primaryDark,
-    marginBottom: 8,
-  },
-  demoChipsRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  demoFillBtn: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  adminDemoBtn: {
-    backgroundColor: COLORS.darkBg,
-  },
-  demoFillText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
   roleRow: {
     flexDirection: 'row',

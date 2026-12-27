@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {
   Alert,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -56,7 +57,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return (
       <View style={styles.lockedContainer}>
         <View style={styles.lockedCard}>
-          <Text style={styles.lockEmoji}>🛡️</Text>
+          <Image
+            source={require('../assets/studyvault-logo.png')}
+            style={styles.brandLogo}
+            resizeMode="contain"
+          />
           <Text style={styles.lockedTitle}>App Manager (Admin)</Text>
           <Text style={styles.lockedSub}>
             {registeredAdmin
@@ -162,7 +167,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <View>
           <View style={styles.singleAdminBanner}>
             <Text style={styles.singleAdminText}>
-              🔒 Single-Admin Policy Enforced (1/1 Active): {currentUser.email}
+              Admin Account Active (1/1): {currentUser.email}
             </Text>
           </View>
           {users.map(u => {
@@ -328,8 +333,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  lockEmoji: {
-    fontSize: 42,
+  brandLogo: {
+    width: 140,
+    height: 92,
     marginBottom: 10,
   },
   lockedTitle: {
