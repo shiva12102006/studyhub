@@ -18,6 +18,7 @@ import {AuthorStudio} from './src/components/AuthorStudio';
 import {MaterialCard} from './src/components/MaterialCard';
 import {OtaUpdateModal} from './src/components/OtaUpdateModal';
 import {PdfReaderModal} from './src/components/PdfReaderModal';
+import {SplashScreen} from './src/components/SplashScreen';
 import {
   INITIAL_COURSES,
   INITIAL_MATERIALS,
@@ -752,14 +753,24 @@ const StudyVaultApp: React.FC = () => {
 };
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
+
   return (
     <SafeAreaProvider>
-      <StudyVaultApp />
+      <View style={styles.rootWrap}>
+        <StudyVaultApp />
+        {showSplash ? (
+          <SplashScreen durationMs={5000} onFinish={() => setShowSplash(false)} />
+        ) : null}
+      </View>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
+  rootWrap: {
+    flex: 1,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: COLORS.darkBg,

@@ -45,11 +45,29 @@ describe('StudyVault PDF Reader Mini-Project', () => {
     jest.restoreAllMocks();
   });
 
+  test('shows animated SplashScreen on launch and opens app after 5 seconds', async () => {
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(<App />);
+    });
+
+    const root = renderer!.root;
+    expect(root.findAllByProps({testID: 'splash-screen'}).length).toBeGreaterThan(0);
+
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(5200);
+    });
+
+    expect(root.findAllByProps({testID: 'splash-screen'}).length).toBe(0);
+  });
+
   test('renders PDF library in guest mode and blocks PDF opening until Email OTP login', async () => {
     const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
 
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(<App />);
+    });
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(5200);
     });
 
     const root = renderer!.root;
@@ -75,6 +93,9 @@ describe('StudyVault PDF Reader Mini-Project', () => {
   test('allows only one Admin to register with Email OTP and blocks a second Admin', async () => {
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(<App />);
+    });
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(5200);
     });
 
     const root = renderer!.root;
@@ -143,6 +164,9 @@ describe('StudyVault PDF Reader Mini-Project', () => {
   test('opens App Updates modal from header button', async () => {
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(<App />);
+    });
+    await ReactTestRenderer.act(async () => {
+      jest.advanceTimersByTime(5200);
     });
 
     const root = renderer!.root;

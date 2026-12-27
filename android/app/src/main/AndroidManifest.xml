@@ -23,5 +23,10 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
       </activity>
+      <activity
+        android:name=".ota.OtaRestartActivity"
+        android:exported="false"
+        android:process=":ota_restart"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

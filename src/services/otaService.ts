@@ -56,9 +56,13 @@ export async function getOtaStatus(): Promise<OtaNativeStatus> {
     };
   }
   const status = await nativeOta.getOtaStatus();
+  const stored = status.manifestUrl?.trim();
   return {
     ...status,
-    manifestUrl: status.manifestUrl || DEFAULT_OTA_MANIFEST_URL,
+    manifestUrl:
+      stored && !isPlaceholderManifestUrl(stored)
+        ? stored
+        : DEFAULT_OTA_MANIFEST_URL,
   };
 }
 
@@ -73,11 +77,12 @@ export async function checkForOtaUpdate(
 ): Promise<OtaCheckResult> {
   const status = await getOtaStatus();
   const currentVersion = status.activeVersion || EMBEDDED_BUNDLE_VERSION;
-  const manifestUrl = (
-    urlOverride ||
-    status.manifestUrl ||
-    DEFAULT_OTA_MANIFEST_URL
-  ).trim();
+  const rawOverride = urlOverride?.trim();
+  const effectiveUrl =
+    rawOverride && !isPlaceholderManifestUrl(rawOverride)
+      ? rawOverride
+      : status.manifestUrl || DEFAULT_OTA_MANIFEST_URL;
+  const manifestUrl = effectiveUrl.trim();
 
   if (isPlaceholderManifestUrl(manifestUrl)) {
     return {
