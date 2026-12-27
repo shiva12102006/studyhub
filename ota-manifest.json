@@ -1,0 +1,10 @@
+{
+  "version": "0.0.7-8af339f",
+  "commit": "8af339f",
+  "notes": "animation in front",
+  "bundleFile": "ota-bundle.zip",
+  "bundleUrl": "https://raw.githubusercontent.com/shiva12102006/studyhub/ota-updates/ota-bundle.zip",
+  "sha256": "d7eaaca80a06463c16f9f91194e43e11787c26bb9fb678f770a104ed7f5ba6df",
+  "minNativeVersionCode": 1,
+  "updatedAt": "2026-12-27T15:19:18.620Z"
+}
